@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Legacy Detailing</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nunito:wght@700;800;900&family=Righteous&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cream: #f7f5f0;
+    --white: #ffffff;
+    --blue: #2563ff;
+    --blue-light: #e8efff;
+    --blue-mid: #9db8ff;
+    --navy: #0f1e4a;
+    --text: #1a2340;
+    --muted: #7a87aa;
+    --bubble1: #ffdece;
+    --bubble2: #cce4ff;
+    --bubble3: #ccf5e0;
+    --bubble4: #eedcff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    overflow-x: hidden;
+  }
+
+  .blob {
+    position: absolute; border-radius: 50%;
+    pointer-events: none; z-index: 0;
+    filter: blur(48px); opacity: 0.5;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(18px);
+    border-bottom: 3px solid var(--blue-mid);
+    border-radius: 0 0 20px 20px;
+  }
+  .nav-logo {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.5rem; color: var(--navy);
+    text-decoration: none; letter-spacing: 0.04em;
+  }
+  .nav-logo span { color: var(--blue); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem; font-weight: 900;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--blue); }
+  .nav-cta {
+    background: var(--blue); color: white;
+    border: none; padding: 0.6rem 1.4rem;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif; font-size: 0.85rem; font-weight: 900;
+    cursor: pointer; text-decoration: none; display: inline-block;
+    box-shadow: 0 4px 16px rgba(37,99,255,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(37,99,255,0.45); }
+
+  /* ── HERO ── */
+  #home {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative; overflow: hidden;
+    background: linear-gradient(150deg, #ebf1ff 0%, #f7f5f0 55%);
+  }
+  #home .blob:nth-child(1) { width: 520px; height: 520px; background: var(--bubble2); top: -120px; right: -100px; }
+  #home .blob:nth-child(2) { width: 420px; height: 420px; background: var(--bubble1); bottom: -100px; left: -80px; }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-badge-pill {
+    display: inline-block;
+    background: var(--blue); color: white;
+    border-radius: 6px; padding: 0.35rem 1rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.75rem; font-weight: 900; letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: popIn 0.6s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(3.8rem, 11vw, 8rem);
+    line-height: 1.0;
+    color: var(--navy);
+    letter-spacing: 0.01em;
+    opacity: 0; animation: popIn 0.6s 0.4s forwards;
+  }
+  .hero-title .pop { color: var(--blue); }
+
+  .hero-sub {
+    margin-top: 1.2rem; max-width: 500px; margin-left: auto; margin-right: auto;
+    font-size: 1rem; line-height: 1.7; color: var(--muted); font-weight: 800;
+    opacity: 0; animation: popIn 0.6s 0.6s forwards;
+  }
+
+  .hero-actions {
+    margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    opacity: 0; animation: popIn 0.6s 0.8s forwards;
+  }
+
+  .btn {
+    padding: 0.85rem 2rem; border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase;
+    text-decoration: none; display: inline-block;
+    cursor: pointer; border: none; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-fill { background: var(--blue); color: white; box-shadow: 0 6px 20px rgba(37,99,255,0.38); }
+  .btn-fill:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(37,99,255,0.45); }
+  .btn-outline { background: white; color: var(--navy); border: 2.5px solid var(--navy); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .btn-outline:hover { transform: translateY(-3px); background: var(--navy); color: white; }
+
+  /* pricing bubbles row */
+  .price-pills {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    margin-top: 2.5rem;
+    opacity: 0; animation: popIn 0.6s 1s forwards;
+  }
+  .price-pill {
+    background: white; border-radius: 20px; padding: 1.2rem 1.8rem;
+    box-shadow: 0 6px 24px rgba(37,99,255,0.13);
+    border: 2.5px solid var(--blue-mid);
+    display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+    min-width: 160px;
+  }
+  .price-pill .pp-price {
+    font-family: 'Black Han Sans', sans-serif; font-size: 2.8rem; color: var(--blue); line-height: 1;
+  }
+  .price-pill .pp-label {
+    font-size: 0.72rem; font-weight: 900; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.12em; text-align: center;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.93) translateY(14px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* ── SECTION COMMONS ── */
+  section { padding: 6rem 2.5rem; position: relative; }
+
+  .section-pill {
+    display: inline-block;
+    background: var(--navy); color: white;
+    border-radius: 6px; padding: 0.3rem 0.9rem;
+    font-size: 0.7rem; font-weight: 900; letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    color: var(--navy); margin-bottom: 1rem; letter-spacing: 0.01em;
+  }
+  .section-sub { color: var(--muted); line-height: 1.8; max-width: 540px; font-weight: 800; }
+
+  /* ── SERVICES ── */
+  #services { background: white; }
+  #services .blob { width: 450px; height: 450px; background: var(--bubble4); top: -80px; left: -100px; opacity: 0.4; }
+  .services-header { text-align: center; margin-bottom: 3.5rem; }
+  .services-header .section-sub { margin: 0 auto; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.2rem; max-width: 1100px; margin: 0 auto;
+  }
+
+  .service-card {
+    border-radius: 20px; padding: 2rem 1.8rem;
+    border: 2.5px solid transparent;
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    position: relative; z-index: 1;
+  }
+  .service-card:nth-child(1) { background: #fff6f0; }
+  .service-card:nth-child(2) { background: #f0f4ff; }
+  .service-card:nth-child(3) { background: #f0fff6; }
+  .service-card:nth-child(4) { background: #f9f0ff; }
+  .service-card:hover { transform: translateY(-6px); box-shadow: 0 16px 36px rgba(37,99,255,0.12); border-color: var(--blue-mid); }
+
+  .card-icon { font-size: 2.4rem; margin-bottom: 0.8rem; display: block; }
+
+  .service-card h3 {
+    font-family: 'Righteous', cursive; font-size: 1.2rem;
+    color: var(--navy); margin-bottom: 0.5rem; letter-spacing: 0.02em;
+  }
+  .service-card p { color: var(--muted); font-size: 0.87rem; line-height: 1.75; font-weight: 800; }
+
+  .service-card .card-price {
+    display: inline-block; margin-top: 1rem;
+    background: var(--blue); color: white;
+    font-family: 'Black Han Sans', sans-serif; font-size: 1.4rem;
+    padding: 0.2rem 0.9rem; border-radius: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  /* full package banner */
+  .price-banner {
+    max-width: 1100px; margin: 2rem auto 0;
+    background: var(--navy);
+    border-radius: 24px; padding: 2.5rem 3rem;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;
+    box-shadow: 0 12px 40px rgba(15,30,74,0.22);
+    color: white;
+  }
+  .price-banner h3 { font-family: 'Black Han Sans', sans-serif; font-size: 2rem; margin-bottom: 0.3rem; letter-spacing: 0.02em; }
+  .price-banner p { opacity: 0.7; font-size: 0.9rem; font-weight: 800; }
+  .price-banner .the-price { font-family: 'Black Han Sans', sans-serif; font-size: 4.5rem; line-height: 1; color: #7eb3ff; }
+  .btn-white {
+    background: white; color: var(--navy);
+    padding: 0.85rem 2rem; border-radius: 50px;
+    font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 900;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    text-decoration: none; display: inline-block;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    transition: transform 0.2s;
+  }
+  .btn-white:hover { transform: translateY(-2px); }
+
+  /* ── SCHEDULE ── */
+  #schedule { background: var(--cream); }
+  #schedule .blob { width: 500px; height: 500px; background: var(--bubble2); bottom: -150px; right: -150px; opacity: 0.45; }
+
+  .schedule-layout {
+    display: grid; grid-template-columns: 1fr 1.3fr; gap: 4rem; align-items: start;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .schedule-info .section-sub { margin-top: 0.5rem; margin-bottom: 1.5rem; }
+
+  .contact-quick { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+  .contact-quick a {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    background: white; border-radius: 50px; padding: 0.55rem 1.2rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.88rem; font-weight: 900; color: var(--text);
+    text-decoration: none; border: 2.5px solid var(--blue-mid);
+    width: fit-content; transition: border-color 0.2s, transform 0.2s;
+  }
+  .contact-quick a:hover { border-color: var(--blue); transform: translateX(4px); }
+
+  .cal-card {
+    background: white; border-radius: 24px;
+    padding: 2rem; box-shadow: 0 8px 32px rgba(37,99,255,0.1);
+    border: 2.5px solid var(--blue-mid);
+  }
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .cal-header h3 { font-family: 'Black Han Sans', sans-serif; font-size: 1.3rem; color: var(--navy); }
+  .cal-nav { display: flex; gap: 0.4rem; }
+  .cal-nav button {
+    background: var(--blue-light); border: none; color: var(--blue);
+    width: 34px; height: 34px; border-radius: 50%;
+    cursor: pointer; font-size: 1rem; font-weight: 900;
+    transition: background 0.2s;
+  }
+  .cal-nav button:hover { background: var(--blue-mid); }
+
+  .cal-days-header { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; margin-bottom: 0.4rem; }
+  .cal-days-header span { font-size: 0.68rem; font-weight: 900; color: var(--muted); padding: 0.3rem 0; letter-spacing: 0.1em; }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+  .cal-cell {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 0.83rem; font-weight: 900; color: var(--text);
+    border-radius: 50%; cursor: pointer; transition: background 0.15s, color 0.15s;
+  }
+  .cal-cell:hover:not(.empty):not(.past) { background: var(--blue-light); color: var(--blue); }
+  .cal-cell.today { background: var(--blue-light); color: var(--blue); }
+  .cal-cell.selected { background: var(--blue); color: white; box-shadow: 0 4px 12px rgba(37,99,255,0.4); }
+  .cal-cell.past { color: #ccc; cursor: default; }
+  .cal-cell.empty { cursor: default; }
+
+  .time-slots { margin-top: 1.5rem; display: none; }
+  .time-slots h4 { font-size: 0.72rem; font-weight: 900; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .slots-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .slot {
+    padding: 0.45rem 1rem; border-radius: 50px;
+    border: 2.5px solid var(--blue-mid); background: var(--blue-light);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.8rem; font-weight: 900; color: var(--blue); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .slot:hover, .slot.active { background: var(--blue); color: white; border-color: var(--blue); }
+
+  .booking-form { margin-top: 1.5rem; display: none; flex-direction: column; gap: 0.7rem; }
+  .booking-form.visible { display: flex; }
+  .booking-form input,
+  .booking-form select,
+  .booking-form textarea {
+    background: var(--blue-light);
+    border: 2.5px solid var(--blue-mid); border-radius: 12px;
+    color: var(--text); padding: 0.75rem 1rem;
+    font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 800;
+    outline: none; transition: border-color 0.2s;
+  }
+  .booking-form input::placeholder, .booking-form textarea::placeholder { color: var(--muted); }
+  .booking-form input:focus, .booking-form select:focus, .booking-form textarea:focus { border-color: var(--blue); }
+  .booking-form select option { background: white; }
+  .booking-form textarea { resize: vertical; min-height: 80px; }
+  .confirm-btn {
+    background: var(--blue); color: white; border: none; border-radius: 50px;
+    padding: 0.85rem;
+    font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 900;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(37,99,255,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .confirm-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(37,99,255,0.45); }
+
+  /* ── FAQ ── */
+  #faq { background: white; }
+  #faq .blob { width: 400px; height: 400px; background: var(--bubble1); top: -80px; left: -80px; opacity: 0.45; }
+  .faq-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 4rem; align-items: start; max-width: 1100px; margin: 0 auto; }
+  .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+  .faq-item {
+    background: var(--cream); border-radius: 16px;
+    border: 2.5px solid transparent; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .faq-item.open { border-color: var(--blue-mid); }
+  .faq-q {
+    padding: 1.1rem 1.4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem; font-weight: 900; color: var(--navy);
+    gap: 1rem; user-select: none; letter-spacing: 0.01em;
+  }
+  .faq-icon {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--blue-light); color: var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; font-weight: 900;
+    transition: transform 0.3s, background 0.2s;
+  }
+  .faq-item.open .faq-icon { transform: rotate(45deg); background: var(--blue); color: white; }
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s;
+    color: var(--muted); font-size: 0.87rem; line-height: 1.8; font-weight: 800;
+    padding: 0 1.4rem;
+  }
+  .faq-item.open .faq-a { max-height: 300px; padding-bottom: 1.2rem; }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--cream); }
+  #contact .blob { width: 440px; height: 440px; background: var(--bubble3); bottom: -100px; right: -100px; opacity: 0.4; }
+  .contact-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; max-width: 1100px; margin: 0 auto; }
+
+  .contact-cards { display: flex; flex-direction: column; gap: 0.9rem; }
+  .contact-card {
+    background: white; border-radius: 18px; padding: 1.3rem 1.5rem;
+    border: 2.5px solid var(--blue-mid);
+    display: flex; align-items: center; gap: 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .contact-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(37,99,255,0.1); }
+  .cc-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--blue-light); display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .cc-info h4 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.68rem; font-weight: 900; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 0.2rem;
+  }
+  .cc-info a, .cc-info p {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem; font-weight: 800; color: var(--text);
+    text-decoration: none; display: block; line-height: 1.6;
+    transition: color 0.2s;
+  }
+  .cc-info a:hover { color: var(--blue); }
+
+  .msg-card {
+    background: white; border-radius: 22px; padding: 2rem;
+    border: 2.5px solid var(--blue-mid);
+    box-shadow: 0 8px 28px rgba(37,99,255,0.08);
+  }
+  .msg-card h3 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.5rem; color: var(--navy); margin-bottom: 1.2rem; letter-spacing: 0.02em;
+  }
+  .msg-card input, .msg-card textarea {
+    width: 100%; background: var(--blue-light);
+    border: 2.5px solid var(--blue-mid); border-radius: 12px;
+    color: var(--text); padding: 0.75rem 1rem;
+    font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 800;
+    outline: none; transition: border-color 0.2s; display: block; margin-bottom: 0.7rem;
+  }
+  .msg-card input::placeholder, .msg-card textarea::placeholder { color: var(--muted); }
+  .msg-card input:focus, .msg-card textarea:focus { border-color: var(--blue); }
+  .msg-card textarea { resize: vertical; min-height: 110px; }
+  .send-btn {
+    width: 100%; background: var(--blue); color: white; border: none; border-radius: 50px;
+    padding: 0.9rem;
+    font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 900;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(37,99,255,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .send-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(37,99,255,0.4); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy);
+    border-radius: 24px 24px 0 0;
+    padding: 2.5rem 3rem;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.4rem; color: white; text-decoration: none; letter-spacing: 0.03em;
+  }
+  .footer-logo span { color: var(--blue-mid); }
+  footer p { color: rgba(255,255,255,0.45); font-size: 0.8rem; font-weight: 800; }
+  footer a { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.8rem; font-weight: 800; transition: color 0.2s; }
+  footer a:hover { color: white; }
+  .footer-links { display: flex; gap: 1.5rem; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--navy); color: white;
+    padding: 1rem 1.5rem; border-radius: 14px;
+    font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 900;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    transform: translateY(100px); opacity: 0; transition: all 0.4s;
+    z-index: 999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 860px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.2rem; }
+    .schedule-layout, .faq-layout, .contact-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .price-banner { flex-direction: column; text-align: center; }
+    .price-pills { gap: 0.7rem; }
+    .price-pill { min-width: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#home" class="nav-logo">LEGACY<span>.</span>DETAILING</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#schedule">Schedule</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#schedule" class="nav-cta">Book Now 🚗</a>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="blob"></div>
+  <div class="blob"></div>
+  <div class="hero-content">
+    <div class="hero-badge-pill">Premium Auto Detailing</div>
+    <h1 class="hero-title">
+      YOUR CAR<br>DESERVES TO<br><span class="pop">SHINE.</span>
+    </h1>
+    <p class="hero-sub">Expert detailing services built to restore, protect, and impress — every single time.</p>
+    <div class="hero-actions">
+      <a href="#schedule" class="btn btn-fill">Book a Detail 📅</a>
+      <a href="#services" class="btn btn-outline">See Services</a>
+    </div>
+    <div class="price-pills">
+      <div class="price-pill">
+        <div class="pp-price">$80</div>
+        <div class="pp-label">Exterior + Wheels</div>
+      </div>
+      <div class="price-pill">
+        <div class="pp-price">$100</div>
+        <div class="pp-label">Full Interior</div>
+      </div>
+      <div class="price-pill">
+        <div class="pp-price">$165</div>
+        <div class="pp-label">Full Service</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="blob"></div>
+  <div class="services-header">
+    <div class="section-pill">What We Offer</div>
+    <h2 class="section-title">OUR SERVICES</h2>
+    <p class="section-sub">Every detail handled with care — inside and out. Professional-grade products, every time.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <span class="card-icon">🚿</span>
+      <h3>Exterior Polish & Clean</h3>
+      <p>Deep wash + professional polish to kill surface contaminants, restore gloss, and protect your paint.</p>
+      <div class="card-price">$80 w/ Wheels</div>
+    </div>
+    <div class="service-card">
+      <span class="card-icon">🧹</span>
+      <h3>Stain Removal</h3>
+      <p>Stubborn stains on seats, carpets, or upholstery? We lift the stain — not the fabric.</p>
+      <div class="card-price">Included in Interior</div>
+    </div>
+    <div class="service-card">
+      <span class="card-icon">✨</span>
+      <h3>Wheel Cleaning</h3>
+      <p>Brake dust, grime, and road buildup removed with wheel-safe cleaners for spotless rims.</p>
+      <div class="card-price">Included w/ Exterior</div>
+    </div>
+    <div class="service-card">
+      <span class="card-icon">🛋️</span>
+      <h3>Leather Treatment</h3>
+      <p>Premium conditioner cleans, nourishes, and protects your leather — keeps it soft and crack-free.</p>
+      <div class="card-price">Included in Interior</div>
+    </div>
+  </div>
+
+  <div class="price-banner">
+    <div>
+      <h3>FULL SERVICE PACKAGE 🔥</h3>
+      <p>Exterior + wheels + full interior + leather. The complete Legacy treatment.</p>
+    </div>
+    <div class="the-price">$165</div>
+    <a href="#schedule" class="btn-white">Book Now →</a>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="schedule">
+  <div class="blob"></div>
+  <div class="schedule-layout">
+    <div class="schedule-info">
+      <div class="section-pill">Book a Detail</div>
+      <h2 class="section-title">PICK YOUR DAY 📅</h2>
+      <p class="section-sub">Choose a date, grab a time, fill in your info. We'll confirm by phone or email — simple as that.</p>
+      <div class="contact-quick">
+        <a href="tel:6149493698">📞 614-949-3698</a>
+        <a href="tel:4698941039">📞 469-894-1039</a>
+        <a href="mailto:legacydetailing17@gmail.com">✉️ legacydetailing17@gmail.com</a>
+      </div>
+    </div>
+
+    <div class="cal-card">
+      <div class="cal-header">
+        <h3 id="cal-title">May 2026</h3>
+        <div class="cal-nav">
+          <button id="cal-prev">‹</button>
+          <button id="cal-next">›</button>
+        </div>
+      </div>
+      <div class="cal-days-header">
+        <span>SU</span><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+
+      <div class="time-slots" id="time-slots">
+        <h4>Available Times</h4>
+        <div class="slots-grid" id="slots-grid"></div>
+      </div>
+
+      <div class="booking-form" id="booking-form">
+        <input type="text" placeholder="Your Name" id="bf-name" />
+        <input type="text" placeholder="Phone Number" id="bf-phone" />
+        <input type="email" placeholder="Email Address" id="bf-email" />
+        <select id="bf-service">
+          <option value="" disabled selected>Choose a Service</option>
+          <option>Exterior + Wheels — $80</option>
+          <option>Full Interior (Stain Removal + Leather) — $100</option>
+          <option>Full Service Package — $165</option>
+        </select>
+        <textarea placeholder="Vehicle info or notes (optional)" id="bf-notes"></textarea>
+        <button class="confirm-btn" id="confirm-btn">✅ Confirm Booking</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="blob"></div>
+  <div class="faq-layout">
+    <div>
+      <div class="section-pill">Got Questions?</div>
+      <h2 class="section-title">FAQ 💬</h2>
+      <p class="section-sub">Real answers, no fluff. Your car is in good hands.</p>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">Will detailing scratch or damage my paint? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Nah — when done right, detailing is one of the best things for your paint. We use pH-balanced solutions and microfiber tools to minimize friction. Our polish removes light scratches instead of causing them.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Is interior cleaning safe for all materials? <span class="faq-icon">+</span></div>
+        <div class="faq-a">100%. We use the right products for leather, fabric, vinyl, and plastics. Our leather conditioner is non-greasy, residue-free, and won't discolor anything. No harsh chemicals.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Will stain removal damage my upholstery? <span class="faq-icon">+</span></div>
+        <div class="faq-a">We test products on a hidden spot first and use low-moisture extraction — designed to pull the stain out without touching the material underneath.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can wheel cleaner damage my rims? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Not what we use. Acid-free, wheel-safe formulas that work on chrome, alloy, painted, and coated rims. Safe every time.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How long does a full detail take? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Usually 2–4 hours depending on vehicle size and condition. We don't rush it — quality takes time. You'll get an estimate when you book.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How often should I get my car detailed? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Every 3–6 months keeps your car in top shape. If you're parking outside or driving daily, more often doesn't hurt. We'll tell you what makes sense for your situation.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Do you come to me, or do I bring the car? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Hit us up by phone, email, or the form below and we'll work it out — we keep it flexible.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="blob"></div>
+  <div class="contact-layout">
+    <div>
+      <div class="section-pill">Get In Touch</div>
+      <h2 class="section-title">HIT US UP 👋</h2>
+      <p class="section-sub" style="margin-bottom:2rem;">Booking questions, pricing info, or just want to talk cars — we're here.</p>
+      <div class="contact-cards">
+        <div class="contact-card">
+          <div class="cc-icon">📞</div>
+          <div class="cc-info">
+            <h4>Phone</h4>
+            <a href="tel:6149493698">614-949-3698</a>
+            <a href="tel:4698941039">469-894-1039</a>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="cc-icon">✉️</div>
+          <div class="cc-info">
+            <h4>Email</h4>
+            <a href="mailto:legacydetailing17@gmail.com">legacydetailing17@gmail.com</a>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="cc-icon">📸</div>
+          <div class="cc-info">
+            <h4>Instagram</h4>
+            <a href="https://www.instagram.com/legacy_detailing17/" target="_blank">@legacy_detailing17</a>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="cc-icon">🎵</div>
+          <div class="cc-info">
+            <h4>TikTok</h4>
+            <a href="https://www.tiktok.com/@legacydetailing17" target="_blank">@legacydetailing17</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="msg-card">
+      <h3>SEND A MESSAGE 💌</h3>
+      <input type="text" placeholder="Your Name" id="cm-name" />
+      <input type="text" placeholder="Phone or Email" id="cm-contact" />
+      <textarea placeholder="Vehicle type, service you want, or any questions…" id="cm-msg"></textarea>
+      <button class="send-btn" id="send-btn">Send It 🚀</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#home" class="footer-logo">LEGACY<span>.</span>DETAILING</a>
+  <p>© 2026 Legacy Detailing. All rights reserved.</p>
+  <div class="footer-links">
+    <a href="mailto:legacydetailing17@gmail.com">Email</a>
+    <a href="https://www.instagram.com/legacy_detailing17/" target="_blank">Instagram</a>
+    <a href="https://www.tiktok.com/@legacydetailing17" target="_blank">TikTok</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const today = new Date();
+  let curYear = today.getFullYear(), curMonth = today.getMonth();
+  let selectedDate = null, selectedSlot = null;
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const SLOTS = ['8:00 AM','9:00 AM','10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM'];
+
+  function renderCal() {
+    document.getElementById('cal-title').textContent = `${MONTHS[curMonth]} ${curYear}`;
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = '';
+    const firstDay = new Date(curYear, curMonth, 1).getDay();
+    const dim = new Date(curYear, curMonth + 1, 0).getDate();
+    for (let i = 0; i < firstDay; i++) { const c = document.createElement('div'); c.className = 'cal-cell empty'; grid.appendChild(c); }
+    for (let d = 1; d <= dim; d++) {
+      const c = document.createElement('div'); c.className = 'cal-cell'; c.textContent = d;
+      const cd = new Date(curYear, curMonth, d);
+      const isPast = cd < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (isPast) c.classList.add('past');
+      if (d === today.getDate() && curMonth === today.getMonth() && curYear === today.getFullYear()) c.classList.add('today');
+      if (selectedDate && d === selectedDate.getDate() && curMonth === selectedDate.getMonth() && curYear === selectedDate.getFullYear()) c.classList.add('selected');
+      if (!isPast) c.addEventListener('click', () => { selectedDate = new Date(curYear, curMonth, d); selectedSlot = null; renderCal(); showSlots(); });
+      grid.appendChild(c);
+    }
+  }
+
+  function showSlots() {
+    const wrap = document.getElementById('time-slots'), sg = document.getElementById('slots-grid'), form = document.getElementById('booking-form');
+    wrap.style.display = 'block'; form.classList.remove('visible'); sg.innerHTML = '';
+    SLOTS.forEach(s => {
+      const b = document.createElement('div'); b.className = 'slot'; b.textContent = s;
+      if (selectedSlot === s) b.classList.add('active');
+      b.addEventListener('click', () => {
+        selectedSlot = s;
+        document.querySelectorAll('.slot').forEach(el => el.classList.remove('active'));
+        b.classList.add('active');
+        form.classList.add('visible');
+        form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      sg.appendChild(b);
+    });
+  }
+
+  document.getElementById('cal-prev').addEventListener('click', () => { curMonth--; if (curMonth < 0) { curMonth = 11; curYear--; } renderCal(); });
+  document.getElementById('cal-next').addEventListener('click', () => { curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderCal(); });
+  renderCal();
+
+  document.getElementById('confirm-btn').addEventListener('click', () => {
+    const name = document.getElementById('bf-name').value.trim();
+    const phone = document.getElementById('bf-phone').value.trim();
+    const email = document.getElementById('bf-email').value.trim();
+    const service = document.getElementById('bf-service').value;
+    if (!name || (!phone && !email) || !service || !selectedDate || !selectedSlot) { showToast('Fill everything out first! 😤'); return; }
+    const ds = selectedDate.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric' });
+    showToast(`🔥 Locked in: ${ds} at ${selectedSlot}. We'll hit you up!`);
+    document.getElementById('booking-form').classList.remove('visible');
+    document.getElementById('time-slots').style.display = 'none';
+    selectedDate = null; selectedSlot = null;
+    ['bf-name','bf-phone','bf-email','bf-notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('bf-service').selectedIndex = 0;
+    renderCal();
+  });
+
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.closest('.faq-item'), open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!open) item.classList.add('open');
+    });
+  });
+
+  document.getElementById('send-btn').addEventListener('click', () => {
+    const n = document.getElementById('cm-name').value.trim();
+    const c = document.getElementById('cm-contact').value.trim();
+    const m = document.getElementById('cm-msg').value.trim();
+    if (!n || !c || !m) { showToast('Fill everything out! 😤'); return; }
+    showToast("✅ Sent! We'll get back to you.");
+    ['cm-name','cm-contact','cm-msg'].forEach(id => document.getElementById(id).value = '');
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0) scale(1)'; } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.service-card, .faq-item, .contact-card').forEach(el => {
+    el.style.opacity = '0'; el.style.transform = 'translateY(20px) scale(0.97)';
+    el.style.transition = 'opacity 0.5s, transform 0.5s';
+    obs.observe(el);
+  });
+</script>
+</body>
+</html>
